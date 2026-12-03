@@ -1,8 +1,8 @@
 # Thursday 3 December 2026 — The World in One Day
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-news--image--20261203-orange)](https://make.fun/bounty/news-image-20261203)
-[![entries](https://img.shields.io/badge/48-dated_stories-blue)](https://make.fun/bounty/news-image-20261203)
-[![image](https://img.shields.io/badge/1024x1024-PNG-green)](https://make.fun/bounty/news-image-20261203)
+[![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
+[![rank](https://make.fun/badge/news-image-20261203/mgigin/makefun-news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
+[![reward](https://make.fun/badge/news-image-20261203/mgigin/makefun-news-image-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 
 One image summing up the world news of Thursday 3 December 2026:
 Kyiv struck (25+ killed, German embassy hit), Kim–Xi in Beijing,
