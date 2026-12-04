@@ -334,10 +334,40 @@ for j,(tm,ev) in enumerate([('02:21','Mackay quake'),('06:50','Kyiv mall hit'),(
     yy=1406+j*16; text(36,yy,tm,BOLD(14),NAVY); text(96,yy,ev,SAN(14),INK)
 rr([536,1048,1576,1508],10,PAPER,LINE,2)
 d.rectangle([536,1048,1576,1084],fill=(255,243,214)); d.line([536,1084,1576,1084],fill=RED,width=3); text(552,1056,'ALSO ON THURSDAY 3 DECEMBER',BOLD(19),NAVY); text(1210,1056,'45 MORE STORIES · ALL SOURCED',BOLD(17),RED)
-# 14-29: top-1 set preserved exactly. 30-58: non-overlapping top-3 stories.
+# 14-29: top-1 set preserved exactly. 30-58: Yuri v2.1 verified additions;
+# Sudan-Quad brief dropped (contradicted EXCLUDED strip), date-cycle fixes
+# applied to Soyuz batch, Lahij report framing, Patriot 3 Dec framing.
 brief=[
 ('Climate: UN El Niño strongest since 1950','WMO'),('Saudi: Houthi debris hits Riyadh, 4 hurt','AL-MONITOR'),('EU-Meta: faults Meta on AI scam ads','EU COMM.'),('Denmark: joins France nuclear pact','REUTERS'),('Haiti: force retakes Carrefour plant','WASH. POST'),('US: Trump signs bipartisan bill','GUARDIAN'),('Argentina: BHP $8.7B copper mine OK','BHP'),('Oil: Brent falls 2.5% to $92.94','RIGZONE'),('Markets: Nasdaq +0.3%, Dow -0.2%','NASDAQ'),('Japan: yen breaches 161','TREASURY'),('Israel: six MPs back Eisenkot bid','ANADOLU'),('Lebanon: Hezbollah fans clash, Beirut','GUARDIAN'),('Iran: Hormuz mine alleged; US doubts','CBS · CLAIM'),('Malaysia: court acquits Muhyiddin','THE STAR'),('Ethiopia: MPs ratify presidency plan','WASH. POST'),('Chess: Game 8 drawn; Sindarov 5–3','FIDE'),
-('Seoul: Kim Keon Hee jail term final','AP · REUTERS'),('Bitcoin plunges to two-year low','BLOOMBERG'),('Caracas: González flies home','AP · EFE'),('Washington: Trump permit overhaul','WHITE HOUSE'),('Washington: Trump 63 clemencies','WHITE HOUSE'),('Berlin: Russian envoy summoned','REUTERS'),('Vatican: panel, many nuns abused','VATICAN NEWS'),('Paris: MPs vote 134–0 on Haiti debt','HAITIAN TIMES'),('Lugano: OSCE split on Ukraine','REUTERS'),('Moscow: EU French envoys summoned','REUTERS'),('Tatarstan: drones hit Taneco refinery','KYIV INDEP.'),('Belgrade: Russians held, crypto case','AP'),('Plesetsk: Soyuz lofts satellites','TASS'),('Saudi: Syrian navy chief among 4 dead','REUTERS'),('Jerusalem: Bennett MPs split','AL JAZEERA'),('Tel Aviv: Flydubai flights resume','AL JAZEERA'),('Yemen: drone kills 4 children, Lahij','AL JAZEERA'),('Khartoum: Sudan hails UAE Quad exit','ALLAFRICA'),('Cape Town: 122 bodies, funeral fraud','AP'),('Pretoria: Ramaphosa coalition fate','NEWS24'),('Dhaka: Hasina return may slip to 31 Dec','AL JAZEERA'),('Sylhet: mall fire kills 1, hurts 15','DAILY STAR'),('UNESCO: N. Korea taekwondo listed','AFP'),('Beijing: Zhang 400m world record','AP · CBC'),('Papua: unrest toll at least 38','AMNESTY'),('Jakarta: Prabowo $200bn rare-earth find','REUTERS'),('Sydney: record December heat 41C','ABC'),('Canberra: ASIO Hanukkah warning','ABC'),('Mexico: mayors held, extortion sweep','BLOOMBERG')]
+('S. Korea: Kim Keon Hee 5-year term final','REUTERS'),
+('Markets: Bitcoin sinks 14% to $50,800','BLOOMBERG'),
+('Venezuela: González flies home 21:15','EFE'),
+('Washington: Trump signs 63 pardons','AP'),
+('Vatican: 24,000 abuse reports counted','VATICAN NEWS'),
+('France: MPs 134–0 on 1825 Haiti debt','HAITIAN TIMES'),
+('Switzerland: 57 OSCE states split on Ukraine','REUTERS'),
+('Ukraine: drones hit Taneco refinery','KYIV INDEP.'),
+('Serbia: 2 held over $294M crypto case','AP'),
+('Space: Soyuz lofts 3rd Rassvet batch','TASS'),
+('Syria: navy chief among 4 killed in drill','REUTERS'),
+('UAE-Israel: Flydubai resumes flights','REUTERS'),
+('Yemen: reported 3 Dec; 4 children killed','AL JAZEERA'),
+('S. Africa: 122 bodies in funeral-fraud probe','AP'),
+('Bangladesh: Hasina return slips to 31 Dec','REUTERS'),
+('Bangladesh: Sylhet mall fire kills 1','DAILY STAR'),
+('UNESCO: N. Korea taekwondo listed, its 6th','AFP'),
+('China: Zhang 3:31.81 breaks 400m record','AP · CBC'),
+('Papua: unrest toll reaches at least 38','AMNESTY'),
+('Indonesia: Prabowo claims $200B rare earth','REUTERS'),
+('Australia: NSW heat hits 41.6°C, record','ABC'),
+('Australia: ASIO warns of copycat risk','ABC'),
+('Mexico: 4 mayors among 13 held in sweep','REUTERS'),
+('Canada: to miss 2030 target, Carney says','AP'),
+('Wildlife: sei whales rebound to 45,000','IUCN'),
+('Russia: Kremlin warns Poland on missiles','INTERFAX'),
+('Ukraine: 3 Dec, 60 Patriots await sign-off','KYIV INDEP.'),
+('Ohio: recount after 2,567 ballots missed','AP'),
+('Golf: Woods returns after 867 days, 77','AP')]
 assert len(brief)==45, len(brief)
 COND=lambda s:font('NotoSans-Condensed.ttf',s)
 CONDB=lambda s:font('NotoSans-CondensedBold.ttf',s)
@@ -354,6 +384,6 @@ d.rectangle([24,1546,1576,1572],fill=(255,243,214),outline=GOLD,width=2)
 text(40,1551,'EXCLUDED · NOT 3 DEC — Mauritania boat capsize (1 Dec) · UAE quits Sudan Quad · India lower-house vote (1 Dec) · Estonia border closure',BOLD(16),(120,80,10))
 text(24,1576,'All 58 stories occurred or broke on Thursday 3 December 2026 (any time zone).',SAN(15),GREY)
 text(820,1576,'CONFIRMED 2+ outlets · OFFICIAL agency/data · REPORTED aid tally · CLAIM unverified',BOLD(14),NAVY,mw=756,align='right')
-out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'entry-top3-58.png')
+out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'entry-revisi-yuri58.png')
 img=img.resize((1024,1024),Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2,percent=60,threshold=2))
 img.save(out,optimize=True); print(out,img.size,os.path.getsize(out))
