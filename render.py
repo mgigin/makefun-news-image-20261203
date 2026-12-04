@@ -8,11 +8,7 @@ def font(n,s): return ImageFont.truetype(F+n,s)
 SER=lambda s:font('NotoSerif-Bold.ttf',s)
 SAN=lambda s:font('NotoSans-Regular.ttf',s)
 BOLD=lambda s:font('NotoSans-Bold.ttf',s)
-img=Image.new('RGB',(W,H),(10,30,52)); d=ImageDraw.Draw(img)
-for _yy in range(H):
-    _f=_yy/H; d.line([0,_yy,W,_yy],fill=(int(10+10*_f),int(30+34*_f),int(52+30*_f)))
-for _yy in range(0,H,7):
-    for _xx in range((_yy//7%2)*9,W,18): d.point((_xx,_yy),fill=(28,66,92))
+img=Image.new('RGB',(W,H),CREAM); d=ImageDraw.Draw(img)
 def wrap(t,f,mw):
     words=t.split(); lines=[]; cur=''
     for w in words:
@@ -31,46 +27,40 @@ def text(x,y,t,f,fill=INK,mw=None,lh=None,align='left'):
     return y
 def rr(box,r,fill,outline=None,w=1): d.rounded_rectangle(box,radius=r,fill=fill,outline=outline,width=w)
 # masthead
-d.rectangle([0,0,W,158],fill=(8,28,50)); d.rectangle([0,152,W,158],fill=GOLD)
-text(28,14,'THE WORLD IN ONE DAY',BOLD(21),(255,205,120))
-text(620,14,'29 DATED STORIES · 13 REGIONS · 13 DRAWN SCENES · SOURCED · ALL TIMES UTC',BOLD(20),(220,230,240),mw=952,align='right')
-_mx=28
-for _word in ['Thursday','3','December','2026']:
-    text(_mx,36,_word,SER(68),(255,255,255)); _mx+=d.textlength(_word,font=SER(68))+30
-text(28,126,'Kyiv mall drone strike · November past 2°C · India backs 850-seat house · Europa Clipper flies past Earth',BOLD(21),(255,224,170))
+d.rectangle([0,0,W,34],fill=NAVY)
+text(28,7,'THE WORLD IN ONE DAY',BOLD(19),(255,205,120))
+text(620,7,'58 DATED STORIES · 14 REGIONS · 13 DRAWN SCENES · SOURCED · ALL TIMES UTC',BOLD(18),(255,255,255),mw=952,align='right')
+text(24,38,'Thursday 3 December 2026',SER(76),NAVY)
+text(28,122,'Kyiv mall drone strike · November past 2°C · India backs 850-seat house · Europa Clipper flies past Earth',font('NotoSerif-Italic.ttf',25),RED)
+d.line([24,156,W-24,156],fill=NAVY,width=3)
 # stat band
 stats=[('5¹','killed in Kyiv mall drone\nstrike'),('+2.05°C²','November above\npre-industrial'),('550→850³','India seat cap backed by\nupper house'),('181,000⁴','US jobless filings, lowest\nsince 1969'),('4,902⁷','Gaza families hit by winter\nflooding'),('3,915⁸','Nepal missing now\ndeclared dead')]
-rr([18,164,W-18,254],12,(255,248,226),(255,205,120),2); d.line([28,248,W-28,248],fill=RED,width=4)
-text(28,172,'THURSDAY\nIN NUMBERS',BOLD(20),RED,lh=24)
-x=205
+d.rectangle([24,162,190,252],fill=(255,243,214),outline=LINE,width=2); d.rectangle([24,162,190,168],fill=RED)
+text(38,178,'THURSDAY\nIN NUMBERS',BOLD(20),RED,lh=25)
+_acc=[RED,(235,110,30),GOLD,TEAL,(70,95,120),(90,120,170)]
+x=198
 for i,(n,lab) in enumerate(stats):
-    text(x,166,n,ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',34) if '→' in n else SER(34 if len(n)>8 else 40),NAVY)
-    for j,ln in enumerate(lab.split('\n')): text(x,205+j*18,ln,SAN(17),GREY)
+    d.rectangle([x,162,x+224,252],fill=PAPER,outline=LINE,width=2); d.rectangle([x,162,x+224,168],fill=_acc[i])
+    text(x+12,170,n,ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',36) if '→' in n else SER(36 if len(n)>8 else 42),NAVY)
+    for j,ln in enumerate(lab.split('\n')): text(x+12,214+j*18,ln,SAN(16),GREY)
     x+=232
-    if i<5: d.line([x-14,172,x-14,240],fill=LINE,width=2)
 # scenes
 def scene(box,kind):
     global d
     _base=d; _layer=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(_layer)
-    x0,y0,x1,y1=box; w=x1-x0; h=y1-y0
-    skies={'mall':(126,184,224),'heat':(24,34,84),'india':(255,214,150),'jobs':(176,220,238),'eu':(18,42,96),'chip':(10,74,64),'train':(164,214,176),'nepal':(54,96,140),'gaza':(38,56,76),'clipper':(6,12,42),'quake':(188,228,205),'congo':(246,205,140),'brazil':(174,228,188)}
+    x0,y0,x1,y1=box; w=x1-x0; th=y1-y0
+    # scenes are drawn at their original design height, then scaled into the
+    # shorter 58-story card so every drawing stays intact and confined
+    h=144 if w>400 else 84; y1=y0+h
+    skies={'mall':(196,220,235),'heat':(38,52,96),'india':(250,230,190),'jobs':(225,238,244),'eu':(32,58,110),'chip':(24,62,58),'train':(205,225,205),'nepal':(72,110,150),'gaza':(46,64,84),'clipper':(10,18,48),'quake':(215,235,225),'congo':(240,225,190),'brazil':(220,238,220)}
     base=skies[kind]
     for yy in range(y0,y1):
-        f=(yy-y0)/max(1,h); d.line([x0,yy,x1,yy],fill=tuple(max(0,min(255,int(base[i]*(1.08-f*0.34)+255*f*0.04))) for i in range(3)))
-    # diagonal light + grain texture, visible even at thumbnail size
-    for i in range(-h,w,26): d.line([x0+i,y1,x0+i+h//2,y0],fill=tuple(min(255,c+18) for c in base),width=2)
-    for i in range(90):
-        px=x0+(i*67)%max(1,w); py=y0+(i*41)%max(1,h); d.ellipse([px,py,px+3,py+3],fill=tuple(min(255,c+42) for c in base))
-    DW,DH=(488,138) if kind in ('mall','heat','india') else (282,84)
-    def X(a): return x0+a*w/DW
-    def Y(b): return y0+b*h/DH
-    def R(a,b,c,e,**kw): d.rectangle([X(a),Y(b),X(c),Y(e)],**kw)
-    def RR(a,b,c,e,r=6,**kw): d.rounded_rectangle([X(a),Y(b),X(c),Y(e)],radius=max(2,int(r*w/DW)),**kw)
-    def E(a,b,c,e,**kw): d.ellipse([X(a),Y(b),X(c),Y(e)],**kw)
-    def L(pts,**kw):
-        if 'width' in kw: kw['width']=max(1,int(kw['width']*w/DW))
-        d.line([(X(a),Y(b)) for a,b in pts],**kw)
-    def P(pts,**kw): d.polygon([(X(a),Y(b)) for a,b in pts],**kw)
+        f=(yy-y0)/max(1,h); d.line([x0,yy,x1,yy],fill=tuple(int(base[i]*(1-f*0.16)+255*f*0.05) for i in range(3)))
+    def R(a,b,c,e,**kw): d.rectangle([x0+a,y0+b,x0+c,y0+e],**kw)
+    def RR(a,b,c,e,r=6,**kw): d.rounded_rectangle([x0+a,y0+b,x0+c,y0+e],radius=r,**kw)
+    def E(a,b,c,e,**kw): d.ellipse([x0+a,y0+b,x0+c,y0+e],**kw)
+    def L(pts,**kw): d.line([(x0+a,y0+b) for a,b in pts],**kw)
+    def P(pts,**kw): d.polygon([(x0+a,y0+b) for a,b in pts],**kw)
     if kind=='mall':
         # detailed mall, drone, blast, smoke and fire truck
         for bx,bh in [(18,58),(392,72),(438,52)]:
@@ -107,9 +97,6 @@ def scene(box,kind):
         L([(120,h-42),(238,h-78)],fill=(235,235,235),width=6); L([(120,h-36),(238,h-72)],fill=(170,175,180),width=3)
         for wx in (118,178,224): E(wx-11,h-24,wx+11,h-2,fill=INK); E(wx-4,h-17,wx+4,h-9,fill=(210,215,220))
         L([(250,h-18),(318,66)],fill=(170,220,250),width=5)
-        P([(0,h),(488,h),(488,h-16),(0,h-8)],fill=(52,58,66))
-        for i in range(12): L([(18+i*40,h-7),(42+i*40,h-9)],fill=(255,220,120),width=3)
-        for px,py in [(286,92),(356,104),(402,84),(330,118)]: P([(px,py),(px+14,py+5),(px+4,py+11)],fill=(90,92,98))
     elif kind=='heat':
         # 12 annual bars, blue to red, dashed 2C line and endpoint
         L([(34,18),(34,h-24)],fill=(180,200,225),width=2); L([(34,h-24),(w-28,h-24)],fill=(180,200,225),width=2)
@@ -119,18 +106,18 @@ def scene(box,kind):
             col=(70+i*15,130-i*7,210-i*14) if i<7 else (235,150-(i-7)*18,55)
             R(bx,h-24-bh,bx+21,h-24,fill=col)
         for xx in range(42,w-120,24): L([(xx,30),(xx+13,30)],fill=(255,220,90),width=3)
-        RR(196,12,282,38,4,fill=(24,34,84)); text(X(204),Y(15),'2°C LINE',BOLD(20),(255,220,90))
+        RR(196,12,282,38,4,fill=(38,52,96)); text(x0+204,y0+15,'2°C LINE',BOLD(17),(255,220,90))
         L([(58,h-48),(392,42)],fill=(255,105,70),width=4); E(382,32,402,52,fill=(255,240,220),outline=RED,width=4)
-        for i,yr in enumerate(['2015','2018','2021','2024','2026']): text(X(42+i*86),Y(116),yr,BOLD(16),(230,240,250))
+        for i,yr in enumerate(['2015','2018','2021','2024','2026']): text(x0+42+i*86,y1-21,yr,BOLD(13),(220,230,240))
     elif kind=='india':
         # parliament building plus large multicolour seat semicircle
-        R(14,h-82,268,h-12,fill=(232,204,158),outline=(130,105,70),width=3)
-        d.pieslice([X(66),Y(2),X(196),Y(88)],180,360,fill=(190,140,90),outline=(130,105,70),width=3); L([(131,8),(131,0)],fill=(130,105,70),width=3); E(126,-2,136,6,fill=GOLD)
-        R(28,50,254,66,fill=(205,170,120))
-        for i in range(8): R(40+i*27,68,56+i*27,h-20,fill=(255,250,235),outline=(170,145,105))
-        for i in range(7): R(58+i*27,78,70+i*27,h-28,fill=(150,190,215))
-        R(8,h-18,274,h-9,fill=(170,140,95))
-        cx,cy=388,h-14
+        R(26,h-66,246,h-16,fill=(232,204,158),outline=(130,105,70),width=2)
+        d.pieslice([x0+76,y0+8,x0+166,y0+76],180,360,fill=(190,140,90),outline=(130,105,70),width=2); L([(121,10),(121,2)],fill=(130,105,70),width=3); E(116,0,126,8,fill=GOLD)
+        R(40,56,232,70,fill=(205,170,120))
+        for i in range(7): R(50+i*26,72,64+i*26,h-22,fill=(255,250,235),outline=(170,145,105))
+        for i in range(6): R(66+i*26,80,76+i*26,h-30,fill=(150,190,215))
+        R(20,h-20,252,h-12,fill=(170,140,95))
+        cx,cy=372,h-16
         cols=[NAVY,GOLD,RED,TEAL,(90,60,160),(225,110,35)]
         for ri,r in enumerate(range(104,34,-17)):
             for ai,a in enumerate(range(180,361,11)):
@@ -140,19 +127,19 @@ def scene(box,kind):
     elif kind=='jobs':
         for yy in (18,36,54): L([(28,yy),(w-28,yy)],fill=(190,210,220),width=1)
         for i in range(10):
-            bh=58-i*4.4; R(30+i*24,h-8-bh,49+i*24,h-8,fill=(0,125,135) if i<7 else (0,175,155),outline=(0,80,88),width=1)
-        for i in range(8): L([(38+i*29,14+i*6),(54+i*29,17+i*6)],fill=RED,width=5)
-        P([(262,62),(238,60),(252,42)],fill=RED)
+            bh=48-i*3.6; R(42+i*22,h-10-bh,58+i*22,h-10,fill=(0,125,135) if i<7 else (0,165,150),outline=(0,80,88),width=1)
+        for i in range(8): L([(48+i*28,18+i*5),(62+i*28,21+i*5)],fill=RED,width=4)
+        P([(252,58),(232,56),(244,42)],fill=RED)
     elif kind=='eu':
         # visa/passport document, EU stars and prohibition sign
-        RR(42,4,178,h-4,8,fill=(24,52,110),outline=(255,215,110),width=3)
-        RR(54,12,166,h-12,5,outline=(255,215,110),width=2)
+        RR(72,8,178,h-8,8,fill=(24,52,110),outline=(255,215,110),width=3)
+        RR(82,16,168,h-16,5,outline=(255,215,110),width=2)
         for i in range(12):
-            a=math.radians(i*30); cx=110+34*math.cos(a); cy=h/2+25*math.sin(a)
-            P([(cx,cy-8),(cx+2,cy-2),(cx+8,cy-2),(cx+3,cy+2),(cx+5,cy+8),(cx,cy+5),(cx-5,cy+8),(cx-3,cy+2),(cx-8,cy-2),(cx-2,cy-2)],fill=(255,205,60))
-        E(99,h/2-10,121,h/2+10,fill=(255,215,110))
-        RR(190,28,262,h-4,6,fill=(248,250,252),outline=GREY,width=2)
-        E(198,31,254,h-7,outline=RED,width=7); L([(206,h-10),(246,38)],fill=RED,width=7)
+            a=math.radians(i*30); cx=125+27*math.cos(a); cy=h/2+20*math.sin(a)
+            P([(cx,cy-7),(cx+2,cy-2),(cx+7,cy-2),(cx+3,cy+2),(cx+5,cy+7),(cx,cy+4),(cx-5,cy+7),(cx-3,cy+2),(cx-7,cy-2),(cx-2,cy-2)],fill=(255,205,60))
+        E(116,h/2-8,134,h/2+8,fill=(255,215,110))
+        RR(196,36,250,h-6,6,fill=(248,250,252),outline=GREY,width=2)
+        E(205,39,241,h-9,outline=RED,width=6); L([(211,h-12),(235,42)],fill=RED,width=6)
     elif kind=='chip':
         # PCB traces and a pinned AI chip
         for pts in [[(18,18),(76,18),(96,38)],[(18,52),(64,52),(84,38)],[(264,16),(218,16),(198,34)],[(264,54),(224,54),(202,40)],[(34,h-8),(82,h-8),(98,h-24)],[(248,h-8),(204,h-8),(190,h-24)]]:
@@ -162,7 +149,7 @@ def scene(box,kind):
             yy=18+i*11; L([(82,yy),(66,yy)],fill=GOLD,width=4); L([(152,yy),(168,yy)],fill=GOLD,width=4)
         RR(82,10,152,h-10,9,fill=(18,145,92),outline=(190,255,215),width=3)
         RR(92,19,142,h-19,5,outline=(170,240,200),width=2)
-        text(X(82),Y(24),'AI',BOLD(38),(255,255,255),mw=70*w/DW,align='center')
+        text(x0+82,y0+h/2-20,'AI',BOLD(32),(255,255,255),mw=70,align='center')
     elif kind=='brazil':
         # congress columns, flag and shield
         R(18,h-16,196,h-8,fill=(150,165,150)); R(28,24,186,38,fill=(205,225,205),outline=(70,100,80),width=2)
@@ -232,7 +219,7 @@ def scene(box,kind):
         P([(8,h-8),(92,h-16),(128,h-6),(172,h-15),(220,h-7),(274,h-13),(274,h),(8,h)],fill=(145,115,80))
         L([(92,h-14),(118,h-4),(142,h-13),(168,h-3)],fill=INK,width=4)
         pts=[(138,46),(156,28),(174,60),(192,34),(210,56),(230,42),(252,48)]; L(pts,fill=RED,width=6)
-        for r in (18,30,42): d.arc([X(210-r),Y(44-r//2),X(210+r),Y(44+r//2)],300,60,fill=(245,150,40),width=4)
+        for r in (18,30,42): d.arc([x0+210-r,y0+44-r//2,x0+210+r,y0+44+r//2],300,60,fill=(245,150,40),width=3)
     elif kind=='congo':
         # hills, path and people carrying bundles
         P([(0,h-8),(72,22),(150,h-8)],fill=(205,168,102),outline=(140,105,60),width=2)
@@ -245,12 +232,9 @@ def scene(box,kind):
             L([(cx,cy-6),(cx,cy+13)],fill=INK,width=7)
             L([(cx,cy+13),(cx-10,cy+27)],fill=INK,width=6); L([(cx,cy+13),(cx+11,cy+27)],fill=INK,width=6)
             L([(cx,cy),(cx-12,cy-14)],fill=INK,width=5); L([(cx,cy),(cx+12,cy-14)],fill=INK,width=5)
-    # cinematic vignette + crisp inner frame
-    for i in range(10):
-        d.rounded_rectangle([x0+i,y0+i,x1-i,y1-i],radius=10,outline=(0,0,0,24),width=1)
-    d.rounded_rectangle([x0+2,y0+2,x1-2,y1-2],radius=9,outline=(255,255,255),width=2)
-    _mask=Image.new('L',(W,H),0); ImageDraw.Draw(_mask).rounded_rectangle(box,radius=10,fill=255)
-    img.paste(_layer,(0,0),_mask); d=_base
+    _crop=_layer.crop((x0,y0,x1,y0+h)).resize((w,th),Image.LANCZOS)
+    _mask=Image.new('L',(w,th),0); ImageDraw.Draw(_mask).rounded_rectangle([0,0,w-1,th-1],radius=8,fill=255)
+    img.paste(_crop,(x0,y0),_mask); d=_base
 cards=[
  ('mall','UKRAINE · WAR','Russian drone strikes Kyiv shopping mall, killing five','Daytime drone hit Obolon’s Oasis mall after an all-clear; toll rose from four, 31 hurt. WHY IT MATTERS: third straight day of daytime strikes, hitting right above a busy metro hub.','3 Dec · Kyiv Post · KCMA','CONFIRMED','5 KILLED'),
  ('heat','GLOBAL · CLIMATE','November crosses 2°C heat mark for first time','Copernicus puts November 2.05°C above pre-industrial levels — a first for any month. WHY IT MATTERS: one month is not the Paris long-term average, yet the margin keeps shrinking.','3 Dec · AFP · The Guardian','CONFIRMED','+2.05°C'),
@@ -268,33 +252,28 @@ cards=[
 ]
 def card(box,i,c,lead=False):
     x0,y0,x1,y1=box; kind,cat,head,det,src,status,tag=c
-    rr([x0+5,y0+7,x1+5,y1+7],14,(4,18,32),(4,18,32),1)  # deep drop shadow on dark page
-    rr(box,14,(255,250,236),(255,205,120),2)
-    accents=[RED,(235,110,30),GOLD,TEAL,NAVY,(0,150,95),(70,95,120),(90,120,170),(35,130,70),(170,105,35),(25,150,80),(220,90,40),(35,80,180)]
-    d.rounded_rectangle([x0,y0,x1,y0+10],radius=5,fill=accents[i-1])
-    sh=168 if lead else 104
-    top=8 if lead else 14  # clear top margin so row 2-3 scenes never touch the row above
+    rr(box,6,(255,253,246),(190,178,150),2)
+    sh=104 if lead else 62
+    top=6 if lead else 8  # clear top margin so row 2-3 scenes never touch the row above
     scene((x0+8,y0+top,x1-8,y0+sh),kind)
-    d.ellipse([x0+14,y0+top+7,x0+62,y0+top+55],fill=NAVY,outline=(255,255,255),width=3); text(x0+14,y0+top+15,str(i),BOLD(25),(255,255,255),mw=48,align='center')
-    _tf=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',19) if '→' in tag else BOLD(19); tw=d.textlength(tag,font=_tf)+26; rr([x1-tw-14,y0+top+8,x1-14,y0+top+42],7,RED); text(x1-tw-14,y0+top+13,tag,_tf,(255,255,255),mw=tw,align='center')
-    y=y0+sh+8; text(x0+16,y,cat,BOLD(17 if lead else 16),accents[i-1]); y+=24
-    y=text(x0+16,y,head,SER(28 if lead else 22),NAVY,mw=x1-x0-32,lh=32 if lead else 25)
-    y+=3; y=text(x0+16,y,det,SAN(15 if lead else 14),(48,52,60),mw=x1-x0-32,lh=17)
+    d.ellipse([x0+16,y0+top+8,x0+56,y0+top+48],fill=NAVY); text(x0+16,y0+top+14,str(i),BOLD(22),(255,255,255),mw=40,align='center')
+    _tf=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',18) if '→' in tag else BOLD(18); tw=d.textlength(tag,font=_tf)+22; rr([x1-tw-16,y0+top+8,x1-16,y0+top+38],6,RED); text(x1-tw-16,y0+top+12,tag,_tf,(255,255,255),mw=tw,align='center')
+    y=y0+sh+8; text(x0+16,y,cat,BOLD(16 if lead else 14),RED); y+=23 if lead else 20
+    y=text(x0+16,y,head,SER(27 if lead else 20),NAVY,mw=x1-x0-32,lh=31 if lead else 24)
+    y+=3; y=text(x0+16,y,det,SAN(15 if lead else 14),(55,58,64),mw=x1-x0-32,lh=18 if lead else 17)
     text(x0+16,y1-34,src,SAN(13),GREY)
     sw=d.textlength(status,font=BOLD(15))+20; col=(0,128,64) if status=='CONFIRMED' else (0,85,170) if status=='OFFICIAL' else GOLD
     rr([x1-sw-14,y1-38,x1-14,y1-10],6,col); text(x1-sw-14,y1-34,status,BOLD(15),(255,255,255),mw=sw,align='center')
 # lead row
-for i in range(3): card((24+i*524,264,24+i*524+504,636),i+1,cards[i],True)
-for i in range(5): card((24+i*314,648,24+i*314+298,940),i+4,cards[i+3])
-for i in range(5): card((24+i*314,952,24+i*314+298,1244),i+9,cards[i+8])
-# map + brief
-rr([29,1263,525,1515],14,(4,18,32),(4,18,32),1); rr([24,1256,520,1508],14,(255,250,236),(255,205,120),2)
-d.rectangle([24,1256,520,1292],fill=NAVY); text(40,1264,'THE DAY ON THE MAP',BOLD(19),(255,255,255)); text(400,1264,'PINS 1–13',BOLD(17),(255,205,120))
+for i in range(3): card((24+i*524,264,24+i*524+504,560),i+1,cards[i],True)
+for i in range(5): card((24+i*314,568,24+i*314+298,800),i+4,cards[i+3])
+for i in range(5): card((24+i*314,808,24+i*314+298,1040),i+9,cards[i+8])
+# map + brief: 45 briefs (14-58) in three columns, top-3 density
+rr([24,1048,520,1508],10,PAPER,LINE,2)
+d.rectangle([24,1048,520,1084],fill=NAVY); text(40,1056,'THE DAY ON THE MAP',BOLD(19),(255,255,255)); text(400,1056,'PINS 1–13',BOLD(17),(255,205,120))
 # neat equirectangular world map, supersampled 4x for smooth coastlines
 SS=4
-ml=Image.new('RGB',(488*SS,182*SS),(126,190,224)); md=ImageDraw.Draw(ml)
-for _yy in range(182*SS):
-    _f=_yy/(182*SS); md.line([0,_yy,488*SS,_yy],fill=(int(104+52*_f),int(176+34*_f),int(218+18*_f)))
+ml=Image.new('RGB',(488*SS,182*SS),(198,224,236)); md=ImageDraw.Draw(ml)
 def mp(lon,lat): return ((244+lon*1.35)*SS,(98-lat*1.18)*SS)
 for lon in range(-150,181,30):
     x,_=mp(lon,0); md.line([x,0,x,182*SS],fill=(178,205,219),width=SS)
@@ -328,15 +307,15 @@ def smooth(pts):
     return out
 for poly in land:
     pts=[mp(lon,lat) for lon,lat in smooth(poly)]
-    md.polygon([(x+2*SS,y+2*SS) for x,y in pts],fill=(70,130,165))
-    md.polygon(pts,fill=(246,222,164),outline=(120,92,52),width=SS)
-img.paste(ml.resize((488,182),Image.LANCZOS),(28,1296))
+    md.polygon([(x+SS,y+SS) for x,y in pts],fill=(174,196,205))
+    md.polygon(pts,fill=(238,224,188),outline=(146,124,88),width=SS)
+img.paste(ml.resize((488,250),Image.LANCZOS),(28,1088))
 d=ImageDraw.Draw(img)
-d.rectangle([28,1296,515,1477],outline=LINE,width=2)
-def mpx(lon,lat): return (272+lon*1.35,1394-lat*1.18)
+d.rectangle([28,1088,515,1337],outline=LINE,width=2)
+def mpx(lon,lat): return (272+lon*1.35,1213-lat*1.62)
 # Exact story locations (lon,lat). Bubbles stay close to their point; only the
 # crowded Europe/Middle East/Asia cluster is offset, with short leader lines.
-pins=[(30.5,50.4,14,-14),(-145,-2,0,0),(78,21,-24,14),(-98,39,-18,-12),(4.4,50.8,-14,-14),(-77,39,12,-12),(34.3,31.5,-10,12),(84,28,20,-16),(117,39,18,-14),(28,-3,0,24),(-52,-15,-10,12),(149,-21,0,20),(-35,8,0,0)]
+pins=[(30.5,50.4,14,-14),(-145,-2,0,0),(78,21,-4,22),(-98,39,-18,-12),(4.4,50.8,-14,-14),(-77,39,12,-12),(34.3,31.5,-14,14),(84,28,20,-16),(117,39,18,-14),(28,-3,0,24),(-52,-15,-10,12),(149,-21,0,20),(-35,8,0,0)]
 for i,(lon,lat,dx,dy) in enumerate(pins,1):
     px,py=mpx(lon,lat); bx,by=px+dx,py+dy
     if dx or dy: d.line([px,py,bx,by],fill=(150,28,28),width=2)
@@ -347,29 +326,34 @@ for i,(lon,lat,dx,dy) in enumerate(pins,1):
             a1,a2=math.radians(a),math.radians(a+13)
             d.line([bx+19*math.cos(a1),by+19*math.sin(a1),bx+19*math.cos(a2),by+19*math.sin(a2)],fill=NAVY,width=2)
     if dx or dy: d.ellipse([px-3.5,py-3.5,px+3.5,py+3.5],fill=(255,255,255),outline=RED,width=2)
-    d.ellipse([bx-18,by-18,bx+18,by+18],fill=RED,outline=(255,255,255),width=3); text(bx-18,by-13,str(i),BOLD(20),(255,255,255),mw=36,align='center')
-text(36,1482,'Pins match stories 1–13. Pin 2 is global; pin 13 marks the Atlantic flyby.',SAN(14),GREY)
-rr([541,1263,1581,1515],14,(4,18,32),(4,18,32),1); rr([536,1256,1576,1508],14,(13,38,64),(255,205,120),2)
-d.rectangle([536,1256,1576,1292],fill=(8,28,50)); text(552,1264,'ALSO ON THURSDAY 3 DECEMBER',BOLD(19),(255,255,255)); text(1280,1264,'16 MORE STORIES · ALL SOURCED',BOLD(17),(255,205,120))
-brief=[('CLIMATE','UN: El Niño strongest since 1950','WMO'),('SAUDI','Houthi debris hits Riyadh, 4 hurt','AL-MONITOR'),('EU · META','EU faults Meta on AI scam ads','EU COMM.'),('DENMARK','Joins France nuclear pact in Paris','REUTERS'),('HAITI','Force retakes Carrefour plant','WASH. POST'),('US POLICY','Trump signs bipartisan bill','GUARDIAN'),('ARGENTINA','BHP, Lundin OK $8.7B copper mine','BHP'),('OIL','Brent falls 2.5% to $92.94 on US supply','RIGZONE'),('MARKETS','Nasdaq +0.3%, Dow -0.2%','NASDAQ'),('JAPAN','Yen breaches 161; US-Japan FX talks','TREASURY'),('ISRAEL','Six MPs back Eisenkot ouster bid','ANADOLU'),('LEBANON','Hezbollah fans clash in Beirut','GUARDIAN'),('IRAN','Mine alleged at Hormuz; US doubts','CBS'),('MALAYSIA','Court acquits ex-PM Muhyiddin','THE STAR'),('ETHIOPIA','MPs ratify presidency overhaul','WASH. POST'),('CHESS','Chess Game 8 drawn; Sindarov leads 5–3','FIDE')]
+    d.ellipse([bx-15,by-15,bx+15,by+15],fill=RED,outline=(255,255,255),width=2); text(bx-15,by-11,str(i),BOLD(17),(255,255,255),mw=30,align='center')
+text(36,1344,'Pins match stories 1–13. Pin 2 is global; pin 13 marks the Atlantic flyby.',SAN(14),GREY)
+# UTC timeline fills the map panel, top-3 style
+d.line([36,1372,508,1372],fill=LINE,width=2); text(36,1380,'THURSDAY IN UTC',BOLD(17),RED)
+for j,(tm,ev) in enumerate([('02:21','Mackay quake'),('06:50','Kyiv mall hit'),('09:00','India vote · El Niño'),('13:30','US jobless data'),('15:00','Huang at Senate'),('20:14','Clipper flyby')]):
+    yy=1406+j*16; text(36,yy,tm,BOLD(14),NAVY); text(96,yy,ev,SAN(14),INK)
+rr([536,1048,1576,1508],10,PAPER,LINE,2)
+d.rectangle([536,1048,1576,1084],fill=(255,243,214)); d.line([536,1084,1576,1084],fill=RED,width=3); text(552,1056,'ALSO ON THURSDAY 3 DECEMBER',BOLD(19),NAVY); text(1210,1056,'45 MORE STORIES · ALL SOURCED',BOLD(17),RED)
+# 14-29: top-1 set preserved exactly. 30-58: non-overlapping top-3 stories.
+brief=[
+('Climate: UN El Niño strongest since 1950','WMO'),('Saudi: Houthi debris hits Riyadh, 4 hurt','AL-MONITOR'),('EU-Meta: faults Meta on AI scam ads','EU COMM.'),('Denmark: joins France nuclear pact','REUTERS'),('Haiti: force retakes Carrefour plant','WASH. POST'),('US: Trump signs bipartisan bill','GUARDIAN'),('Argentina: BHP $8.7B copper mine OK','BHP'),('Oil: Brent falls 2.5% to $92.94','RIGZONE'),('Markets: Nasdaq +0.3%, Dow -0.2%','NASDAQ'),('Japan: yen breaches 161','TREASURY'),('Israel: six MPs back Eisenkot bid','ANADOLU'),('Lebanon: Hezbollah fans clash, Beirut','GUARDIAN'),('Iran: Hormuz mine alleged; US doubts','CBS · CLAIM'),('Malaysia: court acquits Muhyiddin','THE STAR'),('Ethiopia: MPs ratify presidency plan','WASH. POST'),('Chess: Game 8 drawn; Sindarov 5–3','FIDE'),
+('Seoul: Kim Keon Hee jail term final','AP · REUTERS'),('Bitcoin plunges to two-year low','BLOOMBERG'),('Caracas: González flies home','AP · EFE'),('Washington: Trump permit overhaul','WHITE HOUSE'),('Washington: Trump 63 clemencies','WHITE HOUSE'),('Berlin: Russian envoy summoned','REUTERS'),('Vatican: panel, many nuns abused','VATICAN NEWS'),('Paris: MPs vote 134–0 on Haiti debt','HAITIAN TIMES'),('Lugano: OSCE split on Ukraine','REUTERS'),('Moscow: EU French envoys summoned','REUTERS'),('Tatarstan: drones hit Taneco refinery','KYIV INDEP.'),('Belgrade: Russians held, crypto case','AP'),('Plesetsk: Soyuz lofts satellites','TASS'),('Saudi: Syrian navy chief among 4 dead','REUTERS'),('Jerusalem: Bennett MPs split','AL JAZEERA'),('Tel Aviv: Flydubai flights resume','AL JAZEERA'),('Yemen: drone kills 4 children, Lahij','AL JAZEERA'),('Khartoum: Sudan hails UAE Quad exit','ALLAFRICA'),('Cape Town: 122 bodies, funeral fraud','AP'),('Pretoria: Ramaphosa coalition fate','NEWS24'),('Dhaka: Hasina return may slip to 31 Dec','AL JAZEERA'),('Sylhet: mall fire kills 1, hurts 15','DAILY STAR'),('UNESCO: N. Korea taekwondo listed','AFP'),('Beijing: Zhang 400m world record','AP · CBC'),('Papua: unrest toll at least 38','AMNESTY'),('Jakarta: Prabowo $200bn rare-earth find','REUTERS'),('Sydney: record December heat 41C','ABC'),('Canberra: ASIO Hanukkah warning','ABC'),('Mexico: mayors held, extortion sweep','BLOOMBERG')]
+assert len(brief)==45, len(brief)
 COND=lambda s:font('NotoSans-Condensed.ttf',s)
 CONDB=lambda s:font('NotoSans-CondensedBold.ttf',s)
-for i,(k,t,s) in enumerate(brief):
-    col=i//8; row=i%8; x=550+col*514; y=1303+row*25
-    # number badge 14-29, then category / headline / source. The source column
-    # ends at x+492 (right column: 1556, a 20px margin inside the card edge).
-    d.ellipse([x,y,x+20,y+20],fill=RED,outline=(255,255,255),width=1); text(x,y+3,str(i+14),BOLD(12),(255,255,255),mw=20,align='center')
-    text(x+26,y+2,k,CONDB(14),(255,205,120))
-    text(x+110,y+1,t,COND(15),(255,250,236))
-    text(x+412,y+3,s,CONDB(13),(170,205,230),mw=80,align='right')
-    if row<7: d.line([x,y+23,x+492,y+23],fill=(45,78,108),width=1)
+for i,(t,s) in enumerate(brief):
+    col=i//15; row=i%15; x=548+col*346; y=1092+row*27
+    d.ellipse([x,y,x+22,y+22],fill=RED); text(x,y+4,str(i+14),BOLD(12),(255,255,255),mw=22,align='center')
+    text(x+27,y+4,t,COND(14),INK)
+    text(x+256,y+5,s,CONDB(12),GREY,mw=78,align='right')
+    if row<14: d.line([x,y+25,x+334,y+25],fill=(232,224,205),width=1)
 # footer
 d.rectangle([24,1514,1576,1542],fill=(232,92,28),outline=(190,65,15),width=2)
 text(40,1519,'DATE CHECK · NOT 3 DEC — 29 Nov Spain vote · 30 Nov Duterte trial · 1 Dec Estonia crossings shut · 2 Dec Kyiv blast; MLB lockout',BOLD(17),(255,255,255))
 d.rectangle([24,1546,1576,1572],fill=(255,243,214),outline=GOLD,width=2)
 text(40,1551,'EXCLUDED · NOT 3 DEC — Mauritania boat capsize (1 Dec) · UAE quits Sudan Quad · India lower-house vote (1 Dec) · Estonia border closure',BOLD(16),(120,80,10))
-text(24,1576,'All 29 stories occurred or broke on Thursday 3 December 2026 (any time zone).',SAN(15),(220,232,242))
-text(820,1576,'CONFIRMED 2+ outlets · OFFICIAL agency/data · REPORTED aid tally · CLAIM unverified',BOLD(14),(255,205,120),mw=756,align='right')
-out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'entry.png')
+text(24,1576,'All 58 stories occurred or broke on Thursday 3 December 2026 (any time zone).',SAN(15),GREY)
+text(820,1576,'CONFIRMED 2+ outlets · OFFICIAL agency/data · REPORTED aid tally · CLAIM unverified',BOLD(14),NAVY,mw=756,align='right')
+out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'entry-top3-58.png')
 img=img.resize((1024,1024),Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2,percent=60,threshold=2))
 img.save(out,optimize=True); print(out,img.size,os.path.getsize(out))
